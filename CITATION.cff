@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software or upper-limit catalogs in your research, please cite it as below."
+type: software
+title: "archival-seti: Multi-Survey Archival Technosignature Searches and Detector Forensics"
+authors:
+  - family-names: "Dimond"
+    given-names: "David"
+    orcid: "https://orcid.org/0009-0007-7595-7594"
+repository-code: "https://github.com/Dpdimondjr/archival-seti"
+url: "https://dpd.dev"
+license: MIT
+date-released: "2026-12-01"
+keywords:
+  - astronomy
+  - seti
+  - technosignatures
+  - apogee
+  - espresso
+  - tess
+  - galah
+  - gaia
+  - detector-forensics
+  - machine-learning
