@@ -1,0 +1,11 @@
+{
+  "n_input_stars": 749505,
+  "n_unique_gaia": 749501,
+  "n_physical_pairs_200k": 1885,
+  "expected_chance_200k": 86.5,
+  "purity_200k": 0.9541114058355438,
+  "n_bound_binaries_50k": 430,
+  "expected_chance_50k": 11.5,
+  "purity_50k": 0.9732558139534884,
+  "n_pairs_under_10k_au": 91
+}

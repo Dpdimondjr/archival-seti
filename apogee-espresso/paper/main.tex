@@ -1,0 +1,255 @@
+%% AASTeX v6.3.1 manuscript prepared for The Astronomical Journal (AJ)
+%% Compile on Overleaf or locally via: pdflatex main && bibtex main && pdflatex main && pdflatex main
+
+\documentclass[twocolumn]{aastex631}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+
+\newcommand{\apogee}{APOGEE}
+\newcommand{\um}{$\mu\mathrm{m}$}
+\newcommand{\kms}{$\mathrm{km\,s^{-1}}$}
+\newcommand{\teff}{$T_{\mathrm{eff}}$}
+\newcommand{\logg}{$\log g$}
+
+\shorttitle{Near-IR Laser SETI in SDSS APOGEE DR17}
+\shortauthors{Dimond}
+
+\begin{document}
+
+\title{A Multi-Epoch Near-Infrared (1.51--1.70~\um) Spectroscopic Search for Narrowband Laser Technosignatures Across 20,674 Stars in SDSS APOGEE DR17}
+
+\author[0000-0000-0000-0000]{David Dimond}
+\affiliation{Independent Researcher}
+\email{author@example.com}
+
+\begin{abstract}
+We present the first large-scale, high-resolution ($R \approx 22{,}500$) near-infrared spectroscopic search for narrowband laser technosignatures spanning $1.514\text{--}1.696\,\mu\mathrm{m}$—encompassing the largely unsearched $1550\,\mathrm{nm}$ telecommunications window—using archival multi-epoch spectra from SDSS-IV APOGEE DR17. We analyze 20,674 unique multi-visit stars totaling 126,378 individual visit spectra across five complementary tiers: 13,624 nearby stars ($6.05\text{--}150.8\,\mathrm{pc}$), 851 confirmed exoplanet hosts, 2,716 high-cadence \textit{Kepler}/K2 stars, 2,662 Inner Galaxy plane/bulge stars, and 821 heavily extincted Galactic Center Core stars ($|l| \le 3^\circ$, $|b| \le 1.5^\circ$, $d \approx 8.2\,\mathrm{kpc}$) inaccessible to optical laser searches. Every target is searched using two matched-filter algorithms: Mode~1 for persistent rest-frame emission across $\ge 3$ visits and Mode~2 for variable, Doppler-drifting, or intermittent single-visit emission. End-to-end raw-flux injection-recovery trials across 12 representative stars (120 injections) calibrate our $10\sigma$ sensitivity for a $10\,\mathrm{m}$ diffraction-limited transmitter to $1.3\text{--}21\,\mathrm{kW}$ at $6\text{--}11\,\mathrm{pc}$, $1.7\text{--}2.7\,\mathrm{MW}$ on \textit{Kepler} exoplanet hosts, and $\sim 1\text{--}2\,\mathrm{GW}$ at the Galactic Center. After reconstructing native topocentric wavelengths and conducting raw-frame (\texttt{apVisit}, 500\,s \texttt{ap1D}, adjacent-fiber, and same-fiber control) forensics on 100\% of shortlist survivors, zero technosignature candidates remain, while genuine stellar \ion{H}{1} Br\,15 emission on 2M17420717$-$3338308 is cleanly recovered. We document five subtle unflagged (\texttt{APOGEE\_PIXMASK} $= 0$) H2RG detector and reduction artifacts—including a localized 2-column \texttt{apFlat} gain step and a cosmic-ray charge-trap persistence decay ($\tau \approx 3.8\,\mathrm{min}$) on Kepler-1498—to inform future near-infrared spectroscopic searches.
+\end{abstract}
+
+\keywords{Search for extraterrestrial intelligence (2127) --- Technosignatures (2128) --- High resolution spectroscopy (2096) --- Near infrared astronomy (1093) --- Exoplanet astronomy (486) --- Astronomical instrumentation (799)}
+
+\section{Introduction} \label{sec:intro}
+
+Since \citet{Schwartz1961} proposed interstellar signaling via coherent optical lasers, most observational laser searches for extraterrestrial intelligence (SETI) have focused on optical wavelengths ($0.38\text{--}0.90\,\mu\mathrm{m}$), either through nanosecond pulse photometry \citep{Howard2004} or archival high-resolution optical spectroscopy \citep{Tellis2017, Lipman2019, Zuckerman2023}. Yet near-infrared (NIR) wavelengths around $1.55\,\mu\mathrm{m}$ ($1550\,\mathrm{nm}$) offer compelling physical advantages for interstellar optical communication \citep{Wright2014, Maire2019}: interstellar dust extinction drops by nearly an order of magnitude relative to the visual band ($A_H / A_V \approx 0.17$), enabling transmission directly through the dust-obscured Galactic plane and Galactic Center ($A_V \sim 10\text{--}30\,\mathrm{mag}$); stellar photospheric backgrounds are weaker for solar-type and hotter stars; and $1550\,\mathrm{nm}$ sits at the global minimum of fused-silica fiber attenuation, making high-power continuous-wave (CW) and pulsed fiber lasers among the most mature human laser technologies.
+
+Despite these advantages, high-resolution spectroscopic searches in the $H$ band have lagged behind optical surveys. Dedicated pulsed NIR instruments such as NIROSETI \citep{Wright2014, Maire2019} probe nanosecond flashes ($0.95\text{--}1.65\,\mu\mathrm{m}$) across hundreds of stars, but leave CW or long-duty-cycle narrowband monochromatic beacons largely unconstrained. The Apache Point Observatory Galactic Evolution Experiment \citep[APOGEE;][]{Majewski2017, Wilson2019}, culminating in Sloan Digital Sky Survey Data Release 17 \citep[SDSS DR17;][]{Abdurrouf2022}, provides an extraordinary archival resource to close this gap: $R \approx 22{,}500$ spectra spanning $1.514\text{--}1.696\,\mu\mathrm{m}$ for hundreds of thousands of stars, including tens of thousands observed over multiple epochs spanning months to years.
+
+Equally important, archival high-resolution spectroscopic technosignature searches are ultimately limited not by photon noise, but by unflagged instrumental and data-reduction systematics. In optical CCD echelle spectrographs, cosmic rays, telluric emission, and ghost reflections dominate false positives \citep{Tellis2017, Zuckerman2023}. In NIR Teledyne HAWAII-2RG (H2RG) HgCdTe arrays, additional solid-state failure modes—including charge-trap image persistence \citep{Smith2008}, lateral saturation blooming between adjacent fibers, dither-interleaving artifacts, and localized flat-field errors—can survive standard reduction bitmasks and masquerade as smooth Gaussian emission lines after spectral resampling.
+
+In this paper, we present a two-stage, multi-epoch narrowband laser search across 20,674 stars (126,378 visits) in SDSS APOGEE DR17, calibrated via end-to-end raw-flux injection-recovery and paired with an exhaustive raw-frame forensic vetting framework. Section~\ref{sec:sample} describes the APOGEE DR17 data and five target tiers. Section~\ref{sec:method} details our dual-mode detection pipeline and topocentric wavelength reconstruction. Section~\ref{sec:injection} presents our raw-flux injection-recovery calibration and completeness curves. Section~\ref{sec:results} reports the survey funnel, astrophysical validation, and raw-frame closure of all shortlist survivors, including five distinct unflagged instrumental artifact classes. Section~\ref{sec:discussion} places our limits in the context of prior optical and NIR laser SETI surveys, and Section~\ref{sec:conclusions} summarizes our conclusions.
+
+\section{Observations and Target Sample} \label{sec:sample}
+
+APOGEE DR17 \citep{Abdurrouf2022} combines observations from twin cryogenic, fiber-fed, 300-fiber $H$-band spectrographs mounted on the 2.5\,m Sloan Foundation Telescope at Apache Point Observatory (\texttt{apo25m}) and the 2.5\,m du Pont Telescope at Las Campanas Observatory (\texttt{lco25m}), along with a small subset from the NMSU 1\,m telescope (\texttt{apo1m}) \citep{Wilson2019}. Each spectrograph disperses light across three H2RG detectors (blue chip~\texttt{a}: $1.514\text{--}1.581\,\mu\mathrm{m}$, green chip~\texttt{b}: $1.585\text{--}1.644\,\mu\mathrm{m}$, red chip~\texttt{c}: $1.647\text{--}1.696\,\mu\mathrm{m}$) at resolving power $R \equiv \lambda/\Delta\lambda \approx 22{,}500$ ($\mathrm{FWHM}_{\mathrm{LSF}} \approx 13.3\,\mathrm{km\,s^{-1}}$). Standard visits consist of dithered pairs of $\sim 500\,\mathrm{s}$ up-the-ramp integrations (typically 4--8 individual \texttt{ap1D} exposures per visit) combined into 1D visit spectra (\texttt{apVisit}) and resampled onto a uniform logarithmic wavelength grid ($\Delta\log_{10}\lambda = 6 \times 10^{-6}$, $\Delta v = 4.145\,\mathrm{km\,s^{-1}}\,\mathrm{pixel}^{-1}$, $N_{\mathrm{pix}} = 8575$) in the multi-visit \texttt{apStar}/\texttt{asStar} data products \citep{Nidever2015}.
+
+We queried the SDSS DR17 \texttt{apogeeStar} catalog via SkyServer SQL to assemble two complementary samples requiring multi-epoch coverage ($N_{\mathrm{vis}} \ge 3$) so that both persistent and differential searches could be performed on every star:
+
+\begin{enumerate}
+  \item \textbf{Nearby Volume-Limited Sample ($d \le 151\,\mathrm{pc}$):} All APOGEE DR17 stars with \textit{Gaia} EDR3/DR3 \citep{GaiaDR32023} parallax $\varpi \ge 6.6\,\mathrm{mas}$ ($\varpi/\sigma_\varpi \ge 10$), combined $\mathrm{SNR} \ge 50$, and $N_{\mathrm{vis}} \ge 3$. Of 13,650 cataloged targets, 13,624 (99.8\%; 12,663 \texttt{apo25m}, 957 \texttt{lco25m}, 4 \texttt{apo1m}) yielded valid multi-visit \texttt{apStar}/\texttt{asStar} FITS files totaling 62,770 individual visits (median distance $109.2\,\mathrm{pc}$, range $6.05\text{--}150.8\,\mathrm{pc}$, median combined $\mathrm{SNR} = 221.5$, 10th--90th percentile $T_{\mathrm{eff}} = 3723\text{--}5971\,\mathrm{K}$).
+  \item \textbf{Deep High-Value Sample ($d > 150\,\mathrm{pc}$):} Four targeted tiers totaling 7,050 additional unique stars and 63,608 visits (0 fetch errors), using \textit{Gaia} EDR3 geometric distances \citep{BailerJones2021} and exact positional cross-matching ($< 3''$) against the NASA Exoplanet Archive \citep{Akeson2013}:
+  \begin{itemize}
+    \item \texttt{CONFIRMED\_EXOPLANET} (851 stars, 14,460 visits, median $d = 706\,\mathrm{pc}$, up to 29 visits on systems such as Kepler-100, Kepler-381, Kepler-56, and NGC~2682 Sand~1429);
+    \item \texttt{GC\_CORE} (821 stars, 3,582 visits, $|l| \le 3^\circ$, $|b| \le 1.5^\circ$, median $d \approx 8.2\,\mathrm{kpc}$, probing optically blind Galactic Center sightlines as in radio Galactic Center SETI; \citealt{Gajjar2021});
+    \item \texttt{INNER\_GALAXY} (2,662 stars, 10,105 visits, $|l| \le 15^\circ$, $|b| \le 3^\circ$, median $d = 5.56\,\mathrm{kpc}$);
+    \item \texttt{KEPLER\_K2\_DEEP} (2,716 stars, 35,461 visits, $N_{\mathrm{vis}} \ge 6$, median $d = 804\,\mathrm{pc}$, averaging 13.1 visits per star).
+  \end{itemize}
+\end{enumerate}
+
+Table~\ref{tab:sample} summarizes the combined 20,674-star, 126,378-visit survey, and Figure~\ref{fig:sky_limits} displays the Galactic sky distribution alongside calibrated transmitter power limits from $6\,\mathrm{pc}$ to $10\,\mathrm{kpc}$. All \texttt{apStar}/\texttt{asStar} FITS files were streamed directly into memory from the SDSS DR17 Science Archive Server without retaining bulk raw FITS archives locally.
+
+\begin{deluxetable*}{lccccc}
+\tablecaption{Summary of the Combined SDSS APOGEE DR17 Near-IR Laser Survey Sample \label{tab:sample}}
+\tablehead{
+\colhead{Survey Tier} & \colhead{Unique Stars} & \colhead{Individual Visits} & \colhead{Median Distance} & \colhead{Median Combined SNR} & \colhead{Typical $10\sigma$ Limit ($10\,\mathrm{m}$ Tx)}
+}
+\startdata
+Nearby ($6.05\text{--}150.8\,\mathrm{pc}$) & 13,624 & 62,770 & $109.2\,\mathrm{pc}$ & 221.5 & $1.3\text{--}21\,\mathrm{kW}$ ($6\text{--}11\,\mathrm{pc}$); $\sim 1.7\,\mathrm{MW}$ ($109\,\mathrm{pc}$) \\
+\texttt{CONFIRMED\_EXOPLANET} & 851 & 14,460 & $706\,\mathrm{pc}$ & 144.8 & $1.7\text{--}2.7\,\mathrm{MW}$ ($305\text{--}853\,\mathrm{pc}$) \\
+\texttt{GC\_CORE} ($|l|\le 3^\circ, |b|\le 1.5^\circ$) & 821 & 3,582 & $8.20\,\mathrm{kpc}$ & 114.1 & $\sim 1\text{--}2\,\mathrm{GW}$ ($8.2\,\mathrm{kpc}$) \\
+\texttt{INNER\_GALAXY} ($|l|\le 15^\circ, |b|\le 3^\circ$) & 2,662 & 10,105 & $5.56\,\mathrm{kpc}$ & 167.4 & $\sim 0.4\text{--}1\,\mathrm{GW}$ ($5.6\,\mathrm{kpc}$) \\
+\texttt{KEPLER\_K2\_DEEP} ($N_{\mathrm{vis}}\ge 6$) & 2,716 & 35,461 & $804\,\mathrm{pc}$ & 189.5 & $\sim 2\text{--}6\,\mathrm{MW}$ ($800\,\mathrm{pc}$) \\
+\hline
+\textbf{Combined Survey Total} & \textbf{20,674} & \textbf{126,378} & \nodata & \nodata & $1.3\,\mathrm{kW}\text{--}2\,\mathrm{GW}$ \\
+\enddata
+\end{deluxetable*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig1_sky_and_limits.png}
+  \caption{Sky distribution and calibrated $1550\,\mathrm{nm}$ laser sensitivity of our SDSS APOGEE DR17 survey spanning 20,674 unique stars and 126,378 visits. The deep tiers target confirmed exoplanet hosts (\texttt{CONFIRMED\_EXOPLANET}), high-cadence \textit{Kepler}/K2 stars, and optically extincted Inner Galaxy and Galactic Center Core sightlines where $H$-band spectroscopy penetrates $A_V \sim 10\text{--}30\,\mathrm{mag}$ of foreground dust. Calibrated $10\sigma$ upper limits for a $10\,\mathrm{m}$ diffraction-limited transmitter scale smoothly from $1.3\text{--}21\,\mathrm{kW}$ at $6\text{--}11\,\mathrm{pc}$ to $1.7\text{--}2.7\,\mathrm{MW}$ on \textit{Kepler} hosts and $\sim 1\text{--}2\,\mathrm{GW}$ at the Galactic Center ($8.2\,\mathrm{kpc}$). \label{fig:sky_limits}}
+\end{figure*}
+
+\section{Search Methodology} \label{sec:method}
+
+\subsection{Pixel Masking and Per-Visit Normalization} \label{sec:masking}
+
+For each star, we extract the individual visit flux arrays $F_{i,j}$ (in $10^{-17}\,\mathrm{erg\,s^{-1}\,cm^{-2}\,\AA^{-1}}$), formal uncertainty arrays $\sigma_{i,j}$, bitmasks $M_{i,j}$, sky-emission arrays $S_{i,j}$ (HDU~4), and telluric transmission arrays $T_{i,j}$ (HDU~6) for visit $i \in \{1, \dots, N_{\mathrm{vis}}\}$ and pixel $j \in \{1, \dots, 8575\}$. We exclude all pixels with any \texttt{APOGEE\_PIXMASK} bad, cosmic-ray, saturation, unfixable, dark, flat, error, persistence, sky, telluric, or PSF bit set (bits 0--7, 9, 10, 12--14), as well as any pixel with non-positive flux or telluric transmission $T_{i,j} \le 0.70$.
+
+To remove visit-to-visit throughput and low-order continuum drifts without attenuating an unresolved laser line ($\mathrm{FWHM}_{\mathrm{LSF}} \approx 3.2\,\mathrm{pixels}$), we scale each visit by its median flux relative to the star's ensemble median, compute the ratio to the initial median spectrum, and smooth this ratio sequentially with a 51-pixel median filter and a 151-pixel ($625\,\mathrm{km\,s^{-1}}$) boxcar filter. Dividing by this smooth scale yields normalized visit spectra $\tilde{F}_{i,j}$ and uncertainties $\tilde{\sigma}_{i,j}$. We then construct the star's master median spectrum $\bar{F}_j = \mathrm{median}_i(\tilde{F}_{i,j})$, visit residuals $R_{i,j} = \tilde{F}_{i,j} - \bar{F}_j$, and an empirical per-pixel scatter $\sigma_{\mathrm{emp},j} = 1.4826\,\mathrm{MAD}_i(R_{i,j})$ across visits to guard against unflagged variable telluric or OH airglow residuals.
+
+\subsection{Dual-Mode LSF Matched-Filter Detection} \label{sec:modes}
+
+An unresolved monochromatic laser appears in \texttt{apStar} with the Gaussian line-spread function (LSF) width $\sigma_{\mathrm{LSF}} = (c / R)/(2.3548\,\Delta v) \approx 1.365\,\mathrm{pixels}$. We construct a normalized Gaussian kernel $K_m$ ($|m| \le 5\,\mathrm{pixels}$) and execute two complementary searches on every star:
+
+\begin{enumerate}
+  \item \textbf{Mode~1 (Persistent Multi-Visit Rest-Frame Search):} Designed to detect steady CW beacons fixed in the stellar rest frame. We subtract a 31-pixel running median continuum from $\bar{F}_j$ to form the excess $E_j$, estimate the effective noise $\sigma_{\mathrm{eff},j} = \max(\bar{\sigma}_j,\; 1.4826\,\mathrm{MAD}_{151}(E_j))$, and evaluate the inverse-variance weighted matched-filter statistic
+  \begin{equation}
+    Z_{\mathrm{static},j} = \frac{\sum_m w_{j+m} E_{j+m} K_m}{\sqrt{\sum_m w_{j+m} K_m^2}}, \qquad w_k = \sigma_{\mathrm{eff},k}^{-2}.
+  \end{equation}
+  Local peaks with $Z_{\mathrm{static}} \ge 10$ are retained (up to 10 per star, separated by $> 15\,\mathrm{pixels}$) and vetted for: (i) clean unmasked core across $\ge 3$ visits; (ii) persistence ($> 3\sigma$ excess in at least $\max(3, \lceil 0.6\,N_{\mathrm{clean}} \rceil)$ separate visits); (iii) LSF Gaussian fit width $0.55\,\sigma_{\mathrm{LSF}} \le \sigma_{\mathrm{fit}} \le 2.0\,\sigma_{\mathrm{LSF}}$ and nearest-neighbor flux ratio $0.40 \le r_{\mathrm{nb}} \le 1.15$; (iv) absence of coincident sky-fiber emission ($\mathrm{median}\,Z_{\mathrm{sky}} < 5$); and (v) continuum-crest contrast ($\ge 6\%$ above the 61-pixel local median, $\ge 4\%$ above the local 90th percentile, and $\ge 4\%$ sharper than $\pm 3\,\mathrm{pixel}$ wings) to suppress inter-line continuum peaks between cool-star molecular bands.
+
+  \item \textbf{Mode~2 (Differential Variable, Orbiting, or Intermittent Search):} Designed to detect beacons that appear in a subset of visits (e.g., intermittent transmission, planetary beaming geometry, or orbital Doppler shifts exceeding $\sim 13\,\mathrm{km\,s^{-1}}$ between epochs). Because subtracting $\bar{F}_j$ cancels the static stellar photosphere to the photon-noise floor, Mode~2 achieves dramatically higher sensitivity than Mode~1 on cool, line-rich stars. We evaluate the matched filter on each visit's residual $R_{i,j}$ using $\sigma_{\mathrm{eff},i,j} = \max(\tilde{\sigma}_{i,j}, \sigma_{\mathrm{emp},j})$, triggering at $Z_{\mathrm{diff}} \ge 10$ and applying LSF width, nearest-neighbor ratio, sky-emission, and comparison-visit telluric-dip vetoes.
+\end{enumerate}
+
+\subsection{Topocentric Wavelength Reconstruction and Power Conversion} \label{sec:topo}
+
+A critical subtlety discovered during pipeline auditing is that APOGEE \texttt{apStar} wavelength grids are already shifted into the \emph{stellar rest frame} rather than the solar-system barycentric frame. Consequently, a fixed detector defect or telluric residual appears at different \texttt{apStar} wavelengths across stars with different radial velocities $v_{\mathrm{helio}}$ and barycentric corrections $\mathrm{BC}_i$. We reconstruct the exact topocentric detector wavelength for every candidate as
+\begin{equation}
+  \lambda_{\mathrm{topo},i} = \lambda_{\mathrm{rest}} \left(1 + \frac{v_{\mathrm{helio}} - \mathrm{BC}_i}{c}\right),
+  \label{eq:topo}
+\end{equation}
+enabling exact cross-star clustering in both stellar rest-frame wavelength (catching astrophysical emission lines) and topocentric detector wavelength (catching sky lines and fixed H2RG defects).
+
+For each detected or injected line, we convert the matched-filter peak flux density $f_{\lambda,\mathrm{peak}}$ into integrated line flux $F_{\mathrm{line}} = f_{\lambda,\mathrm{peak}}\,\Delta\lambda_{\mathrm{pix}}\sum_m K_m$, equivalent isotropic radiated power $\mathrm{EIRP} = 4\pi d^2 F_{\mathrm{line}}$, and physical transmitter power for a diffraction-limited circular aperture of diameter $D = 10\,\mathrm{m}$:
+\begin{equation}
+  P_{\mathrm{tx}} = \mathrm{EIRP} \left(\frac{\lambda}{\pi D}\right)^2,
+  \label{eq:ptx}
+\end{equation}
+matching the standard $10\,\mathrm{m}$ reference aperture convention of \citet{Tellis2017} and \citet{Zuckerman2023}.
+
+\section{Raw-Flux Injection-Recovery Calibration} \label{sec:injection}
+
+To calibrate physical laser sensitivity end-to-end through pixel masking, continuum normalization, differential subtraction, and LSF fitting, we injected synthetic unresolved LSF-profile lasers directly into real raw \texttt{apStar} flux arrays of 12 representative stars spanning three distance regimes: 6 nearby stars ($6.05\text{--}11.13\,\mathrm{pc}$), 3 high-cadence confirmed exoplanet hosts (Kepler-100, Kepler-1002, and NGC~2682 Sand~1429; $305\text{--}853\,\mathrm{pc}$, $28\text{--}29$ visits each), and 3 \texttt{GC\_CORE} stars ($459\text{--}1{,}328\,\mathrm{pc}$, 7 visits each). For each star, we injected 5 logarithmic power steps at two wavelengths ($15505\,\text{\AA}$ and $16205\,\text{\AA}$, totaling 120 raw-flux trials), testing Mode~1 (injected in all visits) and Mode~2 (injected in a single visit).
+
+\begin{deluxetable*}{llcccccc}
+\tablecaption{End-to-End Raw-Flux Injection-Recovery $10\sigma$ Sensitivity Anchors ($10\,\mathrm{m}$ Transmitter, Mode~2) \label{tab:injection}}
+\tablehead{
+\colhead{APOGEE ID} & \colhead{Tier / Host Name} & \colhead{$d$ (pc)} & \colhead{$N_{\mathrm{vis}}$} & \colhead{Combined SNR} & \colhead{$\lambda_{\mathrm{inj}}$ (\AA)} & \colhead{$P_{\mathrm{tx},10\sigma}$ (10\,m)} & \colhead{$\mathrm{EIRP}_{10\sigma}$ (W)}
+}
+\startdata
+\texttt{2M12393641-2658111} & Nearby & 10.98 & 3 & 398.5 & 15505 & $1.3\,\mathrm{kW}$ & $5.3 \times 10^{17}$ \\
+\texttt{2M07100180+3831457} & Nearby & 6.05 & 3 & 1241.2 & 16205 & $4.0\,\mathrm{kW}$ & $1.5 \times 10^{18}$ \\
+\texttt{2M07171706-0501031} & Nearby & 11.13 & 4 & 497.2 & 15505 & $7.7\,\mathrm{kW}$ & $3.2 \times 10^{18}$ \\
+\texttt{2M07581269+4118134} & Nearby & 8.85 & 3 & 1214.0 & 15505 & $12.7\,\mathrm{kW}$ & $5.2 \times 10^{18}$ \\
+\texttt{2M09304457+0019214} & Nearby & 9.91 & 5 & 663.4 & 15505 & $16.4\,\mathrm{kW}$ & $6.7 \times 10^{18}$ \\
+\texttt{2M03504432-0605400} & Nearby & 9.93 & 4 & 478.9 & 15505 & $21.3\,\mathrm{kW}$ & $8.8 \times 10^{18}$ \\
+\hline
+\texttt{2M19321907+4304253} & Kepler-1002 & 408.3 & 28 & 742.5 & 15505 & $1.66\,\mathrm{MW}$ & $6.8 \times 10^{20}$ \\
+\texttt{2M19253263+4159249} & Kepler-100 & 304.6 & 28 & 669.9 & 15505 & $2.07\,\mathrm{MW}$ & $8.5 \times 10^{20}$ \\
+\texttt{2M08520356+1141238} & NGC 2682 Sand 1429 & 852.8 & 29 & 749.7 & 15505 & $2.71\,\mathrm{MW}$ & $1.1 \times 10^{21}$ \\
+\hline
+\texttt{2M17430400-2932357} & \texttt{GC\_CORE} & 511.9 & 7 & 669.1 & 15505 & $3.96\,\mathrm{MW}$ & $1.6 \times 10^{21}$ \\
+\texttt{2M17440109-2930212} & \texttt{GC\_CORE} & 459.3 & 7 & 801.3 & 15505 & $4.64\,\mathrm{MW}$ & $1.9 \times 10^{21}$ \\
+\texttt{2M17340172-3024402} & \texttt{GC\_CORE} & 1328.0 & 7 & 1623.0 & 15505 & $161\,\mathrm{MW}$ & $6.6 \times 10^{22}$ \\
+\enddata
+\end{deluxetable*}
+
+Table~\ref{tab:injection} and Figure~\ref{fig:injection} summarize the calibration. Recovered Mode~2 significance scales strictly linearly with injected power ($Z_{\mathrm{diff}} \propto P_{\mathrm{tx}}$) across six orders of magnitude ($10^4\text{--}10^9\,\mathrm{W}$), and empirical completeness rises sharply from $0\%$ below $P_{\mathrm{tx}} = P_{10\sigma,\mathrm{diff}}$ to $100\%$ for $P_{\mathrm{tx}} \ge 3\,P_{10\sigma,\mathrm{diff}}$. Mode~1 completeness rises more gradually because cool-star photospheric line crowding enforces our $\ge 6\%$ continuum-contrast threshold. Scaling the nearby empirical anchors as $(d/10\,\mathrm{pc})^2$ yields a median $10\sigma$ differential sensitivity of $\sim 14.2\,\mathrm{kW}$ at $10\,\mathrm{pc}$ (an order of magnitude below modern $100\,\mathrm{kW}$ industrial fiber lasers), $\sim 1.7\,\mathrm{MW}$ at the $109\,\mathrm{pc}$ nearby median, $1.7\text{--}2.7\,\mathrm{MW}$ on \textit{Kepler} exoplanet hosts, and $\sim 1\text{--}2\,\mathrm{GW}$ (comparable to proposed Breakthrough Starshot-class directed-energy arrays) at the $8.2\,\mathrm{kpc}$ Galactic Center.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_injection_recovery.png}
+  \caption{End-to-end raw-flux injection-recovery calibration across 12 representative APOGEE DR17 stars (120 trials at $15505\,\text{\AA}$ and $16205\,\text{\AA}$). \textbf{Left:} Recovered Mode~2 differential significance $Z_{\mathrm{diff}}$ versus injected $10\,\mathrm{m}$ transmitter power $P_{\mathrm{tx}}$, demonstrating strict $Z \propto P_{\mathrm{tx}}$ linearity across six orders of magnitude. \textbf{Right:} Empirical pipeline completeness versus normalized injected power $P_{\mathrm{tx}}/P_{10\sigma,\mathrm{diff}}$, showing a sharp step to $100\%$ recovery for Mode~2 above threshold alongside the contrast-limited Mode~1 completeness curve. \label{fig:injection}}
+\end{figure*}
+
+\section{Results and Raw-Frame Forensic Vetting} \label{sec:results}
+
+\subsection{Survey Candidate Funnel and Astrophysical Validation} \label{sec:funnel}
+
+Table~\ref{tab:funnel} details the full candidate funnel across both the Nearby and Deep surveys. In the Nearby sample (13,624 stars), Mode~1 generated 102,338 raw $Z \ge 10$ triggers, reduced by LSF/sky/persistence vetting to 238 \texttt{vet\_pass} hits and 21 unique rest-frame shortlist survivors (20 low-contrast $1.2\text{--}8.1\%$ inter-band continuum crests plus 1 strong isolated emission candidate, \texttt{2M12462880+2620402}). Mode~2 generated 22,163 raw triggers, 8,376 \texttt{vet\_pass} hits, 0 multi-visit repeating stars, and 20 isolated single-visit shortlist survivors after plate-mate, topocentric, and rest-frame clustering.
+
+In the Deep sample (7,050 stars), incorporating the tightened contrast and telluric-dip vetoes from the Nearby audit reduced Mode~1 from 31,220 raw triggers to 124 \texttt{vet\_pass} hits and 8 unidentified shortlist survivors, and Mode~2 from 14,638 triggers to 2,659 \texttt{vet\_pass} hits and 73 isolated ultra-clean single-visit shortlist survivors (plus 23 multi-visit $|\Delta\mathrm{BC}| > 5\,\mathrm{km\,s^{-1}}$ repeaters).
+
+Crucially, the Deep pipeline provided a built-in astrophysical validation: it cleanly recovered genuine narrow \ion{H}{1} Brackett~15 ($15701.6\,\text{\AA}$) emission on the hot inner-Galaxy star \texttt{2M17420717-3338308} ($T_{\mathrm{eff}} = 9475\,\mathrm{K}$, $Z = 18.8$), confirming end-to-end sensitivity to real narrow $H$-band emission lines.
+
+\begin{deluxetable*}{lccccc}
+\tablecaption{Candidate Vetting Funnel Across All 20,674 APOGEE DR17 Stars (126,378 Visits) \label{tab:funnel}}
+\tablehead{
+\colhead{Survey / Mode} & \colhead{Raw $Z\ge 10$} & \colhead{\texttt{vet\_pass}} & \colhead{Shortlist} & \colhead{Forensic Closure Breakdown} & \colhead{Survivors}
+}
+\startdata
+Nearby Mode 1 (Persistent) & 102,338 & 238 & 21 & 20 low-contrast continuum bumps; 1 \texttt{apFlat} 2-col defect & 0 \\
+Nearby Mode 2 (Differential) & 22,163 & 8,376 & 20 & 17 noise ($<3.2\%$); 1 telluric dip; 2 single-dither/frame CRs & 0 \\
+Deep Mode 1 (Persistent) & 31,220 & 124 & 8 & 4 adjacent-fiber blooms; 1 Littrow ghost; 3 M-giant CO cliffs & 0 \\
+Deep Mode 2 (Differential) & 14,638 & 2,659 & 73 & 39 dither sawtooths; 22 1-frame CRs; 9 fiber blooms; 2 \texttt{apFlat}; 1 H2RG persistence & 0 \\
+Deep Mode 2 ($|\Delta\mathrm{BC}|>5$ rep.) & \nodata & \nodata & 23 & All fixed in $\lambda_{\mathrm{topo}}$ (\texttt{apo25m f028} \texttt{apFlat} + OH airglow) & 0 \\
+\hline
+\textbf{Combined Total} & \textbf{170,359} & \textbf{11,397} & \textbf{145} & \textbf{100\% closed via native \texttt{apVisit}/\texttt{ap1D}/control forensics} & \textbf{0} \\
+\enddata
+\end{deluxetable*}
+
+\subsection{Five Unflagged (\texttt{APOGEE\_PIXMASK} $= 0$) H2RG and Pipeline Artifact Modes} \label{sec:forensics}
+
+Every shortlist survivor that passed all \texttt{apStar}-level checks was subjected to Stage~2 raw-frame forensics: downloading the native unresampled \texttt{apVisit} spectrum, all individual 500\,s dithered \texttt{ap1D} exposures, the immediately adjacent fibers ($\mathrm{fiber} \pm 1$) on the same plate/MJD, and unrelated control stars observed on the identical fiber. This audit closed 100\% of shortlist survivors and exposed five subtle unflagged (\texttt{APOGEE\_PIXMASK} $= 0$) artifact classes (Figures~\ref{fig:forensics} and \ref{fig:kepler1498}):
+
+\begin{enumerate}
+  \item \textbf{Localized 2-Column \texttt{apFlat} Multiplicative Gain Defect:} Our single strongest Mode~1 candidate in the Nearby survey was \texttt{2M12462880+2620402} ($T_{\mathrm{eff}} = 5981\,\mathrm{K}$, $\log g = 4.23$, $d = 126\,\mathrm{pc}$), exhibiting an isolated $+28.6\%$ ($Z = 47.5$, $\mathrm{FWHM} = 9.96\,\mathrm{km\,s^{-1}}$) unflagged emission spike at $\lambda_{\mathrm{rest}} = 15622.84\,\text{\AA}$ in all four visits. Native \texttt{apVisit} and 24 individual 500\,s \texttt{ap1D} exposures revealed that the smooth Gaussian in \texttt{apStar} was produced by sinc resampling across a sharp 2-native-pixel (4 dithered pixel) flat-top boxcar locked to detector columns \texttt{col = 605--606} on \texttt{apo25m}, \texttt{fiber = 28}, chip~\texttt{c}, scaling multiplicatively ($1.26\times$) across $3\times$ sky-transparency variations. Querying unrelated stars observed on \texttt{apo25m} \texttt{fiber = 28} on MJD~58854 (\texttt{2M10011007-0033472}, \texttt{2M04420584+2303366}, \texttt{2M05300646-0007207}) revealed the identical $+22\text{--}28\%$ 4-pixel step at $\lambda_{\mathrm{topo}} = 15619.85\,\text{\AA}$ (Figure~\ref{fig:forensics}, top left). The same fiber defect later reappeared independently in the Deep survey on Kepler-96 and \texttt{2M13173498-1421229}.
+
+  \item \textbf{H2RG Adjacent-Fiber Bright-Neighbor Saturation Bloom:} On \texttt{2M00333033+7054422} ($15918.27\,\text{\AA}$, $+22\sigma$, $\mathrm{FWHM} = 13.4\,\mathrm{km\,s^{-1}}$, mask $= 0$), the spike persisted cleanly across all 8 dithered 500\,s \texttt{ap1D} frames. Inspecting $\mathrm{fiber} \pm 1$ in the raw \texttt{ap1D} frames proved that a $50\times$ brighter star on the adjacent fiber saturated a dead column at the exact same pixel index, bleeding $\sim 0.4\%$ laterally into the target fiber (Figure~\ref{fig:forensics}, top right). This mechanism accounted for 4/8 Deep Mode~1 and 9/73 Deep Mode~2 survivors (including a $52.3\times$ brighter neighbor on \texttt{2M17575527-2501559}).
+
+  \item \textbf{Single-Dither Interleaved Cosmic-Ray Sawtooth:} On \texttt{2M14271910+5802422} (Mode~2 \#1, \texttt{7807-57828-f196}, $Z = 19.1$, $+66.6\%$, mask $= 0$), native \texttt{apVisit} revealed an alternating odd/even dither sawtooth ($[50.4, 77.6, 50.6, 113.6, 43.5, 76.7, 50.8]$)—flat continuum on Dither~A pixels, cosmic-ray excess solely on Dither~B—smoothed into a convincing LSF Gaussian by \texttt{apStar} resampling (Figure~\ref{fig:forensics}, bottom left). This was the single most common Deep Mode~2 contaminant (39/73 shortlist hits).
+
+  \item \textbf{Single-Exposure \texttt{ap1D} Cosmic Ray:} On \texttt{2M08133481+2811375} (\texttt{8942-57481-f230}, $Z = 10.3$, mask $= 0$), the excess appeared solely in frame \texttt{19190021} ($+118.9\%$) and vanished in frame \texttt{19190022} taken immediately afterward at the identical dither position (\texttt{13.499}), as well as all four remaining exposures (Figure~\ref{fig:forensics}, bottom right; 22/73 Deep Mode~2 hits).
+
+  \item \textbf{H2RG Cosmic-Ray Charge-Trap Persistence Afterglow (\texttt{Kepler-1498}):} One Deep Mode~2 candidate—Kepler-1498 (\texttt{2M18590674+4455004}, \texttt{9984-58234-f059}, $\lambda_{\mathrm{rest}} = 16185.66\,\text{\AA}$, $Z = 32.0$, $+109\%$, mask $= 0$)—survived every automated check above: clean \texttt{apVisit} profile with no sawtooth or boxcar, present in 3/4 \texttt{ap1D} frames, no bright adjacent-fiber neighbor, and absent in 3/3 same-fiber control stars. Time-series inspection of the four consecutive 500\,s \texttt{ap1D} exposures (Figure~\ref{fig:kepler1498}) resolved the anomaly decisively: the excess decayed monotonically across successive frames ($+308\% \rightarrow +99\% \rightarrow +56\% \rightarrow +26\%$, exponential decay timescale $\tau \approx 3.8\,\mathrm{min}$) while remaining locked to fixed detector column \texttt{col = 924} across a $0.505\,\mathrm{pixel}$ dither shift. This is a textbook signature of charge-trap persistence in HgCdTe H2RG pixels \citep{Smith2008} triggered by a cosmic-ray strike during the first exposure.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_forensic_gallery.png}
+  \caption{Raw-frame forensic gallery of four unflagged (\texttt{APOGEE\_PIXMASK} $= 0$) instrumental artifacts that mimicked narrow LSF emission lines in \texttt{apStar}: (top left) the localized 2-column \texttt{apFlat} gain step on \texttt{apo25m} \texttt{fiber = 28} proved via unrelated control stars; (top right) lateral saturation bloom from a $50\times$ brighter star on $\mathrm{fiber} \pm 1$; (bottom left) odd/even single-dither cosmic-ray sawtooth in native \texttt{apVisit}; and (bottom right) single-exposure (1/6) \texttt{ap1D} cosmic ray absent in an immediately consecutive frame at the identical dither position. \label{fig:forensics}}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig4_kepler1498_persistence.png}
+  \caption{Forensic diagnosis of the $Z = 32.0$ unflagged emission candidate on Kepler-1498 (\texttt{2M18590674+4455004}, \texttt{9984-58234-f059}, $16185.66\,\text{\AA}$). Across four consecutive 500\,s \texttt{ap1D} exposures, the excess decays monotonically ($+308\% \rightarrow +99\% \rightarrow +56\% \rightarrow +26\%$, $\tau \approx 3.8\,\mathrm{min}$) while remaining fixed at H2RG detector column \texttt{col = 924} across a $0.505\,\mathrm{pixel}$ dither jump, proving H2RG cosmic-ray charge-trap persistence rather than astrophysical or technosignature emission. \label{fig:kepler1498}}
+\end{figure*}
+
+\section{Discussion} \label{sec:discussion}
+
+Table~\ref{tab:litcomp} places our APOGEE DR17 survey alongside prior optical and NIR laser technosignature searches. Our survey expands the stellar sample size of high-resolution spectroscopic laser searches by more than a factor of three relative to Keck/HIRES \citep{Tellis2017} and APF \citep{Zuckerman2023}, while opening the $1.51\text{--}1.70\,\mu\mathrm{m}$ near-infrared band ($1550\,\mathrm{nm}$ window) for the first time at $R \approx 22{,}500$. Crucially, whereas optical searches are blinded by $A_V \sim 10\text{--}30\,\mathrm{mag}$ of dust along Galactic-plane and Galactic Center sightlines, our $H$-band survey establishes the first high-resolution spectroscopic laser constraints toward the Galactic Center Core ($8.2\,\mathrm{kpc}$, $\sim 1\text{--}2\,\mathrm{GW}$ for a $10\,\mathrm{m}$ transmitter) alongside $\sim 1.3\text{--}21\,\mathrm{kW}$ limits on nearby stars ($6\text{--}11\,\mathrm{pc}$).
+
+\begin{deluxetable*}{lccccc}
+\tablecaption{Comparison with Prior Optical and Near-Infrared Laser SETI Surveys \label{tab:litcomp}}
+\tablehead{
+\colhead{Survey} & \colhead{Instrument} & \colhead{Bandpass ($\mu\mathrm{m}$)} & \colhead{Mode / $R$} & \colhead{Stars} & \colhead{Representative $P_{\mathrm{tx}}$ Limit ($10\,\mathrm{m}$)}
+}
+\startdata
+\citet{Tellis2017} & Keck/HIRES & $0.36\text{--}0.80$ & Spec., $R\approx 60{,}000$ & 5,600 & $\sim 90\,\mathrm{W}\text{--}10\,\mathrm{MW}$ ($10\text{--}1000\,\mathrm{pc}$) \\
+\citet{Lipman2019} & Lick/APF & $0.37\text{--}0.97$ & Spec., $R\approx 95{,}000$ & 1 (KIC~8462852) & $\sim 24\,\mathrm{MW}$ ($451\,\mathrm{pc}$) \\
+\citet{Maire2019} & Lick/NIROSETI & $0.95\text{--}1.65$ & Pulsed (ns) & 1,280 & Nanosecond pulsed regime \\
+\citet{Zuckerman2023} & Lick/APF & $0.37\text{--}0.97$ & Spec., $R\approx 95{,}000$ & 1,750 & $\sim 10\,\mathrm{kW}\text{--}1\,\mathrm{MW}$ ($<100\,\mathrm{pc}$) \\
+\textbf{This Work} & \textbf{SDSS/APOGEE DR17} & $\mathbf{1.51\text{--}1.70}$ & \textbf{Spec., $R\approx 22{,}500$} & \textbf{20,674 (126k vis.)} & $\mathbf{1.3\text{--}21\,\mathrm{kW}}$ ($6\text{--}11\,\mathrm{pc}$); $\mathbf{1\text{--}2\,\mathrm{GW}}$ ($8.2\,\mathrm{kpc}$) \\
+\enddata
+\end{deluxetable*}
+
+In terms of survey prevalence, our clean null across 20,674 multi-visit stars sets a 95\% confidence-level Poisson upper limit ($3/N$) on the fraction of stars hosting persistent or frequently beamed narrowband $H$-band lasers above our calibrated power thresholds of $f < 1.5 \times 10^{-4}$ across the full sample ($f < 2.2 \times 10^{-4}$ within $150\,\mathrm{pc}$, and $f < 3.5 \times 10^{-3}$ among the 851 confirmed exoplanet hosts). We emphasize that these limits apply specifically to narrowband ($\Delta\lambda \lesssim \lambda/R \approx 0.7\,\text{\AA}$) emission active during the $\sim 0.5\text{--}1\,\mathrm{hr}$ APOGEE visit integrations and directed along our line of sight; short-duty-cycle pulses or beams outside our visit windows remain unconstrained.
+
+Finally, our Stage~2 forensic taxonomy provides a concrete roadmap for next-generation NIR spectroscopic surveys (such as SDSS-V Milky Way Mapper, NIRPS, CRIRES+, and future ELT/MODHIS instruments). Automated searches operating solely on resampled combined spectra (\texttt{apStar}) are systematically vulnerable to unflagged H2RG persistence, dither sawtooths, adjacent-fiber saturation blooms, and localized flat-field steps. Requiring native unresampled exposure consistency (\texttt{ap1D}), dither-pair parity checks, $\mathrm{fiber} \pm 1$ saturation checks, and exact topocentric wavelength cross-matching (Equation~\ref{eq:topo}) eliminates 100\% of these false positives cleanly.
+
+\section{Conclusions} \label{sec:conclusions}
+
+We have conducted the first large-scale multi-epoch high-resolution ($R \approx 22{,}500$) near-infrared ($1.514\text{--}1.696\,\mu\mathrm{m}$) search for narrowband laser technosignatures across 20,674 stars and 126,378 visits in SDSS APOGEE DR17. Our primary conclusions are:
+
+\begin{enumerate}
+  \item \textbf{Clean Null Across 20,674 Stars:} After dual-mode (persistent and differential) LSF matched-filter searching and complete raw-frame forensic vetting of all 145 shortlist survivors, zero technosignature emission lines remain, while real astrophysical \ion{H}{1} Br\,15 emission on \texttt{2M17420717-3338308} is cleanly recovered.
+  \item \textbf{Calibrated $1550\,\mathrm{nm}$ Power Limits:} End-to-end raw-flux injection-recovery across 12 stars (120 trials) establishes $10\sigma$ upper limits for a $10\,\mathrm{m}$ diffraction-limited transmitter of $1.3\text{--}21\,\mathrm{kW}$ at $6\text{--}11\,\mathrm{pc}$, $1.7\text{--}2.7\,\mathrm{MW}$ on \textit{Kepler} exoplanet hosts ($305\text{--}853\,\mathrm{pc}$), and $\sim 1\text{--}2\,\mathrm{GW}$ at the optically obscured Galactic Center ($8.2\,\mathrm{kpc}$).
+  \item \textbf{H2RG Forensic Taxonomy:} We identified and closed five distinct unflagged (\texttt{APOGEE\_PIXMASK} $= 0$) NIR instrumental artifact modes—most notably a localized 2-column \texttt{apFlat} gain step on \texttt{apo25m} \texttt{fiber = 28} and a cosmic-ray charge-trap persistence decay ($\tau \approx 3.8\,\mathrm{min}$) on Kepler-1498—demonstrating that raw exposure-level vetting is essential for any archival NIR laser search.
+\end{enumerate}
+
+\begin{acknowledgments}
+This research made use of public archival spectroscopy from the Sloan Digital Sky Survey IV (SDSS-IV) APOGEE-2 survey (DR17), astrometric data from the European Space Agency \textit{Gaia} mission (EDR3/DR3), and exoplanet host parameters from the NASA Exoplanet Archive.
+%% NOTE: Prior to final AJ submission, insert the full standard SDSS-IV and Gaia institutional acknowledgment paragraphs from sdss.org and cosmos.esa.int/gaia.
+\end{acknowledgments}
+
+\facilities{Sloan (APOGEE), Du Pont (APOGEE), Gaia}
+
+\software{NumPy, SciPy, Astropy, Pandas, Matplotlib}
+
+\bibliography{references}{}
+\bibliographystyle{aasjournal}
+
+\end{document}

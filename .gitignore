@@ -1,0 +1,28 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Large astronomical data products & model checkpoints
+*.fits
+*.fits.gz
+*.parquet
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.zip
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+
+# OS
+.DS_Store

@@ -1,0 +1,26 @@
+[project]
+name = "tessseti"
+version = "0.1.0"
+description = "TESS high-cadence (2-min & 20-sec SPOC) non-Keplerian transit morphology, aperiodic dipper, and non-FRED optical pulse technosignature search"
+requires-python = ">=3.11"
+dependencies = [
+    "astropy>=6.0",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "pyarrow>=15.0",
+    "requests>=2.31",
+    "scipy>=1.12",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tessseti"]
